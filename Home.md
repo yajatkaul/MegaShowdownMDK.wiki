@@ -1,10 +1,12 @@
-# Cobblemon: Mega Showdown - Neoforge MDK
+# Cobblemon: Mega Showdown - Neoforge & Fabric MDK
 
-This guide provides instructions for modders who wish to add their own custom Mega Evolutions in Cobblemon: Mega Showdown using Neoforge. Follow the steps below to integrate new Mega Stones and assign them to specific Pokémon species.
+This guide provides instructions for modders who wish to add their own custom Mega Evolutions in Cobblemon: Mega Showdown using Neoforge and Fabric. Follow the steps below to integrate new Mega Stones and assign them to specific Pokémon species.
 
 ---
 
-## 1. Assigning a Mega Stone to a Pokémon
+## Neoforge
+
+### 1. Assigning a Mega Stone to a Pokémon
 To register a custom Mega Stone and associate it with a specific Pokémon species, add the following code inside the `onServerStarting` event:
 
 **File Path:** `/neoforge/src/main/com/example/examplemod/ExampleMod.java`
@@ -16,15 +18,8 @@ public void onServerStarting(ServerStartingEvent event) {
 }
 ```
 
-### Explanation:
-- The `onServerStarting` event is used to register Mega Stones when the server starts.
-- `ExampleItems.CUSTOM_STONE.asItem()` refers to the item acting as the Mega Stone.
-- `getSpecies("groudon")` links the stone to a specific Pokémon species (replace `"groudon"` with the desired species name).
-
----
-
-## 2. Creating a Custom Mega Stone
-To add a new item that functions as a Mega Stone, modify the following file:
+### 2. Creating a Custom Mega Stone
+Modify the following file:
 
 **File Path:** `/neoforge/src/main/com/example/examplemod/item/ExampleItems.java`
 
@@ -39,15 +34,8 @@ public static final DeferredItem<Item> CUSTOM_STONE = ITEMS.register("custom_sto
         });
 ```
 
-### Explanation:
-- `CUSTOM_STONE` is registered as a new item.
-- The `appendHoverText` method adds a tooltip to display extra information when hovering over the item in-game.
-- `Component.translatable("tooltip.example_mod.custom_stone.tooltip")` allows localization of tooltips.
-
----
-
-## 3. Adding the Custom Mega Stone to a Creative Tab
-To make your new Mega Stone accessible in the creative inventory, modify the following file:
+### 3. Adding the Custom Mega Stone to a Creative Tab
+Modify the following file:
 
 **File Path:** `/neoforge/src/main/com/example/examplemod/creativeTab/ModCreativeModeTabs.java`
 
@@ -62,12 +50,57 @@ public static final Supplier<CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TAB.re
                 .build());
 ```
 
+---
+
+## Fabric
+
+### 1. Assigning a Mega Stone to a Pokémon
+To register a custom Mega Stone and associate it with a specific Pokémon species, modify:
+
+**File Path:** `/fabric/src/main/java/com/example/examplemod/ExampleMod.java`
+
+```java
+private void onServerStarted(MinecraftServer server) {
+    Utils.MEGA_STONE_IDS.put(ExampleItems.CUSTOM_STONE.asItem(), getSpecies("groudon"));
+}
+```
+
+### 2. Creating a Custom Mega Stone
+Modify the following file:
+
+**File Path:** `/fabric/src/main/java/com/example/examplemod/item/ExampleItems.java`
+
+```java
+public static final Item CUSTOM_STONE = registerItem("custom_stone", new Item(new Item.Settings()) {
+    @Override
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        tooltip.add(Text.translatable("tooltip.example_mod.custom_stone.tooltip"));
+        super.appendTooltip(stack, context, tooltip, type);
+    }
+});
+```
+
+### 3. Adding the Custom Mega Stone to a Creative Tab
+Modify the following file:
+
+**File Path:** `/fabric/src/main/java/com/example/examplemod/creativeTab/ModCreativeModeTabs.java`
+
+```java
+public static final ItemGroup MEGA_SHOWDOWN_TAB = Registry.register(Registries.ITEM_GROUP,
+        Identifier.of(ExampleMod.MOD_ID, "example_tab"),
+        FabricItemGroup.builder().icon(() -> new ItemStack(ExampleItems.CUSTOM_STONE)) // Creative TAB icon
+                .displayName(Text.translatable("creativeTab.example_mod.example_tab"))
+                .entries(((displayContext, entries) -> {
+                    entries.add(ExampleItems.CUSTOM_STONE);
+                }))
+                .build());
+```
+
 ### Explanation:
-- `output.accept(ExampleItems.CUSTOM_STONE);` adds the custom Mega Stone to the creative tab.
-- `CreativeModeTab.builder().icon(() -> new ItemStack(ExampleItems.CUSTOM_STONE.get()))` sets the tab icon to the custom Mega Stone (can be changed if needed).
-- `Component.translatable("creativeTab.example_mod.example_tab")` allows localization for the tab name.
+- `entries.add(ExampleItems.CUSTOM_STONE);` adds the custom Mega Stone to the creative tab.
+- `FabricItemGroup.builder().icon(() -> new ItemStack(ExampleItems.CUSTOM_STONE))` sets the tab icon to the custom Mega Stone (can be changed if needed).
+- `Text.translatable("creativeTab.example_mod.example_tab")` allows localization for the tab name.
 
 ---
 
-This covers the basics of adding custom Mega Stones in Neoforge. The next section will cover the data pack side of the integration.
-
+This covers the basics of adding custom Mega Stones in both Neoforge and Fabric. The next section will cover the data pack side of the integration.
