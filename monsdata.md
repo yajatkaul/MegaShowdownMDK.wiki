@@ -80,4 +80,4 @@ By following these steps, you can successfully create custom Mega Evolutions usi
 
 ### 📥 Download Example Files
 
-[Download Example.zip](./Example.zip)
+[Download Example.zip](https://yajatkaul.github.io/MegaShowdownMDK/Example.zip)
